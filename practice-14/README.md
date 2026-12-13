@@ -18,7 +18,7 @@ docker compose logs --tail 10 api
 
 Если переменная POSTGRES_PASSWORD уже задана в PowerShell, она имеет приоритет над .env. Для остановки используйте `docker compose down`. Содержимое именованного тома сохранится.
 
-[Демонстрация на защите](docs/DEMO.md) · [Эксплуатация](docs/OPERATIONS.md) · [Изменения](CHANGELOG.md)
+[Проверка контейнеров и API](docs/DEMO.md) · [Эксплуатация](docs/OPERATIONS.md) · [Изменения](CHANGELOG.md)
 
 ## Автоматические проверки
 
