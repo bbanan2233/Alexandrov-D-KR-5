@@ -34,7 +34,6 @@ export function createApp({
   });
   app.use('/health', createHealthRouter({ store, releaseVersion }));
   app.use('/api', createRouter(store, { enableDebugReset }));
-  app.use(requestLogger({ logger }));
   app.use((req, res, next) => next(new ApiError(404, 'ROUTE_NOT_FOUND', 'Маршрут не найден.')));
   app.use(errorHandler);
   return app;

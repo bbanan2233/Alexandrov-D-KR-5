@@ -55,12 +55,12 @@ jobs:
         run: |
           npm ci
           npm run release:check
-      - name: Build and start Docker Compose
+      - name: Run PowerShell demo with both Docker Compose projects
+        shell: pwsh
+        run: ./demo.ps1
+      - name: Check the running API
         working-directory: practice-14
-        run: |
-          echo "POSTGRES_PASSWORD=$(openssl rand -hex 24)" > .env
-          docker compose up --build -d --wait --wait-timeout 120
-          npm run smoke
+        run: npm run smoke
       - name: Container status and health log
         run: |
           bash .github/scripts/demo.sh 3

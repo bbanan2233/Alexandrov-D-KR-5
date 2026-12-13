@@ -49,3 +49,14 @@ test('Ответ и журнал имеют один requestId, параметр
   assert.equal(event.status, 200);
   assert.equal(event.event, 'http_request');
 });
+test('Для неизвестного маршрута пишется одна строка с кодом 404', async (t) => {
+  const lines = [];
+  const logger = createLogger({ output: (line) => lines.push(line) });
+  const origin = await serve(t, async () => true, logger);
+  const { response } = await request(origin, '/api/no-such-route');
+  assert.equal(response.status, 404);
+  assert.equal(lines.length, 1);
+  const event = JSON.parse(lines[0]);
+  assert.equal(event.status, 404);
+  assert.equal(event.requestId, response.headers.get('x-request-id'));
+});
