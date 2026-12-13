@@ -1,0 +1,20 @@
+$ curl -i http://localhost:5505/api/health
+HTTP/1.1 200 OK
+X-Request-Id: fedabb6f-366d-4a62-b803-602f0b3472ad
+{
+  "status": "ok",
+  "database": "connected",
+  "uptimeSec": 34,
+  "memoryMiB": 71
+}
+$ docker compose logs api   # matching requestId
+{
+  "requestId": "fedabb6f-366d-4a62-b803-602f0b3472ad",
+  "method": "GET",
+  "path": "/api/health",
+  "status": 200,
+  "durationMs": 6.1,
+  "timestamp": "2026-12-13T15:33:42.358Z",
+  "level": "info",
+  "event": "http_request"
+}

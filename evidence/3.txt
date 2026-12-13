@@ -1,0 +1,4 @@
+$ docker ps   # project: kr5
+NAMES       IMAGE                STATUS                    PORTS
+kr5-api-1   kr5-api              Up 33 seconds (healthy)   127.0.0.1:5505->5505/tcp
+kr5-db-1    postgres:17-alpine   Up 39 seconds (healthy)   5432/tcp

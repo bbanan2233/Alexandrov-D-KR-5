@@ -1,0 +1,8 @@
+$ npm run --silent transaction
+PostgreSQL 17.12  |  kr5_test  |  id = 4
+До BEGIN: completed = false, priority = high
+UPDATE 1: completed = true
+UPDATE 2: priority = 'urgent' -> 23514 (tasks_priority_valid)
+ROLLBACK
+После SELECT: completed = false, priority = high
+OK: обе операции отменены, исходная строка сохранена.

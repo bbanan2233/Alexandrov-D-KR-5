@@ -1,0 +1,16 @@
+$ npm run --silent test:db
+✔ PATCH /api/tasks/4: HTTP 200 и completed = true в PostgreSQL (64.713931ms)
+✔ Фильтр из ПР6: задача 4 исчезает после завершения (15.072634ms)
+✔ POST и DELETE: строка появляется и исчезает в БД (8.416337ms)
+✔ PATCH с недопустимым приоритетом: HTTP 400, строка не меняется (5.049214ms)
+✔ GET /api/tasks/999: HTTP 404, строка отсутствует и в БД (4.218726ms)
+✔ COMMIT: сохраняются оба изменения (3.378273ms)
+✔ ROLLBACK: ошибка 23514 отменяет первое изменение (7.786039ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 217.577057
