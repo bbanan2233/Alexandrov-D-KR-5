@@ -1,0 +1,82 @@
+name: Quality
+on:
+  push:
+    paths-ignore:
+      - 'report/**'
+      - 'evidence/**'
+      - 'README.md'
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  control:
+    name: PostgreSQL, tests and Docker
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: kr5_test
+          POSTGRES_USER: tip_app
+          POSTGRES_PASSWORD: local_ci_only
+        options: >-
+          --health-cmd "pg_isready -U tip_app -d kr5_test"
+          --health-interval 3s
+          --health-timeout 3s
+          --health-retries 15
+        ports:
+          - 5432:5432
+    env:
+      DATABASE_URL: postgresql://tip_app:local_ci_only@127.0.0.1:5432/kr5_test
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: 'practice-*/package-lock.json'
+      - name: PR13 - quality and test data
+        working-directory: practice-13
+        run: |
+          npm ci
+          npm run quality
+          echo "NODE_ENV=test" > .env
+          npm run db:prepare
+      - name: Transaction and HTTP to PostgreSQL
+        run: |
+          bash .github/scripts/demo.sh 1
+          bash .github/scripts/demo.sh 2
+      - name: PR14 - quality, database and release files
+        working-directory: practice-14
+        run: |
+          npm ci
+          npm run release:check
+      - name: Build and start Docker Compose
+        working-directory: practice-14
+        run: |
+          echo "POSTGRES_PASSWORD=$(openssl rand -hex 24)" > .env
+          docker compose up --build -d --wait --wait-timeout 120
+          npm run smoke
+      - name: Container status and health log
+        run: |
+          bash .github/scripts/demo.sh 3
+          bash .github/scripts/demo.sh 4
+      - name: Terminal screenshots of all four checks
+        run: |
+          sudo apt-get -qq update
+          sudo apt-get install -y --no-install-recommends xterm xvfb xauth imagemagick fonts-dejavu-core
+          xvfb-run -a -s '-screen 0 1800x1050x24' bash .github/scripts/capture.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: kr5-evidence
+          path: evidence/
+          if-no-files-found: error
+      - name: Stop temporary application
+        if: always()
+        working-directory: practice-14
+        run: |
+          if [ -f .env ]; then docker compose down; fi

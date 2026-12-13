@@ -1,0 +1,32 @@
+name: kr5-tests
+services:
+  database:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: kr5_test
+      POSTGRES_USER: tip_app
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U tip_app -d kr5_test']
+      interval: 2s
+      timeout: 3s
+      retries: 20
+    tmpfs:
+      - /var/lib/postgresql/data
+  checks:
+    image: node:24-alpine
+    depends_on:
+      database:
+        condition: service_healthy
+    working_dir: /work
+    volumes:
+      - .:/source:ro
+    environment:
+      DATABASE_URL: postgresql://tip_app:${POSTGRES_PASSWORD}@database:5432/kr5_test
+    command:
+      - sh
+      - -ec
+      - |
+        cp -R /source/package*.json /source/sql /source/src /source/tools /source/tests .
+        npm ci --no-fund --no-audit
+        npm run check:kr5
